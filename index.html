@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер C1 - Лексика и Грамматика</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+    .quiz-container {
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        max-width: 600px;
+        width: 90%;
+        text-align: center;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+    .question {
+        font-size: 1.4em;
+        margin-bottom: 30px;
+        text-align: left;
+        line-height: 1.5;
+        color: #333;
+    }
+    .input-area {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    input[type="text"] {
+        padding: 15px;
+        font-size: 1.2em;
+        border: 2px solid #cbd5e1;
+        border-radius: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+    button {
+        padding: 15px;
+        font-size: 1.1em;
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-weight: bold;
+    }
+    button:hover {
+        background-color: #2563eb;
+    }
+    .feedback {
+        margin-top: 25px;
+        font-weight: bold;
+        font-size: 1.3em;
+        min-height: 30px;
+        transition: opacity 0.3s;
+    }
+    .correct { color: #10b981; }
+    .incorrect { color: #ef4444; }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <span id="progress"></span>
+        <span id="score">Очки: 0</span>
+    </div>
+    <div id="quiz-area">
+        <div id="question-text" class="question"></div>
+        <div class="input-area">
+            <input type="text" id="answer-input" placeholder="Вбейте ваш ответ сюда..." autocomplete="off">
+            <button id="check-btn" onclick="checkAnswer()">Проверить</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    const quizData = [{"question": "Javi never does anything half-heartedly. He always throws himself ____ new experiences and adventures.", "options": ["into", "in", "to", "at", "on"], "correct": "into"}, {"question": "Many people devote themselves ____ their work because they see it as a reflection of their success in life.", "options": ["to", "for", "into", "on", "with"], "correct": "to"}, {"question": "There are a number of health problems associated ____ poor diet, such as cholesterol and diabetes.", "options": ["with", "to", "by", "for", "about"], "correct": "with"}, {"question": "Many new businesses sprung ____ quickly earlier this year when they relaxed tax regulations.", "options": ["up", "out", "on", "off", "over"], "correct": "up"}, {"question": "As the reporter knew little about football, he read up ____ the club before interviewing the manager.", "options": ["on", "about", "in", "over", "to"], "correct": "on"}, {"question": "People who were eldest children are more likely to put themselves forward ____ management roles.", "options": ["for", "to", "in", "into", "on"], "correct": "for"}, {"question": "Phone companies are always coming out ____ new updates and versions of their phones.", "options": ["with", "for", "to", "in", "on"], "correct": "with"}, {"question": "Unfortunately, the elderly are far more likely to fall ____ internet scams than any other demographic.", "options": ["for", "to", "into", "out", "over"], "correct": "for"}, {"question": "Frank always promises the world but every time he fails to follow through ____ what he says.", "options": ["with", "on", "to", "about", "for"], "correct": "with"}, {"question": "Backing ____ from an argument doesn't necessarily prove that you're wrong.", "options": ["down", "out", "away", "off", "over"], "correct": "down"}, {"question": "Climate change poses a ____ to everybody on this planet.", "options": ["threat", "risk", "danger", "warning", "problem"], "correct": "threat"}, {"question": "The idea for this thriller came ____ from a visit to an old spooky house in the country.", "options": ["about", "across", "over", "back", "round"], "correct": "about"}, {"question": "Most people need to refer ____ their notes when giving a long technical presentation.", "options": ["to", "on", "with", "at", "in"], "correct": "to"}, {"question": "The council has done ____ with bins in public places, which is a serious issue for the environment.", "options": ["away", "out", "off", "back", "down"], "correct": "away"}, {"question": "A lack of self-confidence can often stem ____ an overly critical environment when growing up.", "options": ["from", "with", "about", "to", "in"], "correct": "from"}, {"question": "Many people do some home repairs, but don't mess ____ with the electrics or gas.", "options": ["about", "over", "back", "across", "out"], "correct": "about"}, {"question": "I can't bear going to the dentist, but I've got a check-up tomorrow. I wish someone could get me ____ of it!", "options": ["out", "off", "around", "on", "away"], "correct": "out"}, {"question": "The builders had to redo the work on the roof because of the storm. It's set them ____ weeks.", "options": ["back", "off", "up", "to", "down"], "correct": "back"}, {"question": "A lot of time and energy has gone ____ this project so we are not going to give up on it now.", "options": ["into", "to", "from", "up", "over"], "correct": "into"}, {"question": "My manager is very kind but he's no ____. He makes sure we all do our work on time.", "options": ["taskmaster", "backup", "setback", "outcome", "breakthrough"], "correct": "taskmaster"}, {"question": "The situation was far more dangerous than the officers expected so they called for ____.", "options": ["backup", "breakout", "outset", "feedback", "setback"], "correct": "backup"}, {"question": "Everybody has had ____ in their lives, but the most important lesson is to learn from them.", "options": ["setbacks", "breakouts", "backups", "outsets", "feedbacks"], "correct": "setbacks"}, {"question": "Despite efforts to contain the virus, the ____ was much further spread than they had predicted.", "options": ["outbreak", "breakthrough", "outcome", "backup", "taskmaster"], "correct": "outbreak"}, {"question": "Many major brands pay a lot of money to receive ____ from loyal customers.", "options": ["feedback", "outcome", "outset", "backup", "breakthrough"], "correct": "feedback"}, {"question": "If the client had explained their vision more clearly at the ____, they would have been more satisfied.", "options": ["outset", "feedback", "outcome", "outbreak", "setback"], "correct": "outset"}, {"question": "The invention of the internet was an incredible ____ for learning and knowledge.", "options": ["breakthrough", "outbreak", "backup", "taskmaster", "outset"], "correct": "breakthrough"}, {"question": "While a desirable ____, such as good exam results, is important, we must also remember the importance of learning.", "options": ["outcome", "outset", "breakthrough", "setback", "backup"], "correct": "outcome"}, {"question": "From space, all the cities and spaces that play such a big part of our lives seem so ____.", "options": ["ordinary", "extraordinary", "anti-ordinary", "pre-ordinary", "under-ordinary"], "correct": "ordinary"}, {"question": "Due to the ____ nature of the city, traffic and pollution were constant problems.", "options": ["overpopulated", "underpopulated", "anti-populated", "multi-populated", "pre-populated"], "correct": "overpopulated"}, {"question": "The company is a ____ corporation with offices in over fifty countries.", "options": ["multinational", "overnational", "pre-national", "anti-national", "under-national"], "correct": "multinational"}, {"question": "In our class, the girls completely ____ the boys by a ratio of three to one.", "options": ["outnumber", "overnumber", "pre-number", "multi-number", "undernumber"], "correct": "outnumber"}, {"question": "The recent ____ protests have led to several changes in national policies.", "options": ["anti-government", "pre-government", "over-government", "multi-government", "under-government"], "correct": "anti-government"}, {"question": "The architecture in this part of the city dates back to the ____ era.", "options": ["pre-war", "anti-war", "multi-war", "out-war", "over-war"], "correct": "pre-war"}, {"question": "After the failure of the project, we need to ____ our entire strategy.", "options": ["re-evaluate", "pre-evaluate", "over-evaluate", "anti-evaluate", "out-evaluate"], "correct": "re-evaluate"}, {"question": "The region remains ____ despite numerous international aid programs.", "options": ["underdeveloped", "overdeveloped", "multi-developed", "out-developed", "anti-developed"], "correct": "underdeveloped"}, {"question": "I am afraid I ____ time to read your report today, but I'll do it tomorrow.", "options": ["won't have", "am not having", "haven't had", "wasn't having", "don't be having"], "correct": "won't have"}, {"question": "Ben is delighted with his new apartment as he ____ of having a balcony overlooking the sea.", "options": ["had always dreamed", "has always dreaming", "is always dreaming", "will always dream", "always dreaming"], "correct": "had always dreamed"}, {"question": "There must be a traffic jam somewhere because we ____ for the bus for over an hour.", "options": ["have been waiting", "are waiting", "wait", "will wait", "had waited"], "correct": "have been waiting"}, {"question": "If I start the preparation now, I ____ cooking dinner before my parents get home.", "options": ["will have finished", "will finish", "am finishing", "have finished", "finish"], "correct": "will have finished"}, {"question": "By the end of the year, we ____ for the marathon for around six months.", "options": ["will have been training", "will be training", "are training", "will train", "have trained"], "correct": "will have been training"}, {"question": "William ____ a new suit and smart shoes for his brother's wedding next month.", "options": ["wants", "is wanting", "has been wanting", "want", "will wanting"], "correct": "wants"}, {"question": "Rita and Harry ____ of moving to a quieter part of the country when they retire.", "options": ["are thinking", "thinks", "has thought", "will be thought", "to think"], "correct": "are thinking"}, {"question": "The police ____ that the house was broken into during the early hours.", "options": ["suspect", "are suspecting", "has suspected", "to suspect", "suspecting"], "correct": "suspect"}, {"question": "Many people in the city ____ that the public transport system needs significant investment.", "options": ["feel", "are feeling", "feels", "has felt", "to feel"], "correct": "feel"}, {"question": "My parents ____ to take the family out to dinner at the end of our holiday.", "options": ["promised", "were promising", "promises", "have been promising", "to promise"], "correct": "promised"}, {"question": "I broke my arm last week and I can't write, but my teachers ____ very helpful.", "options": ["are being", "be", "is being", "to be", "are been"], "correct": "are being"}, {"question": "Someone threw away those documents. -> Those documents ____ away.", "options": ["were thrown", "was thrown", "have thrown", "are thrown", "had thrown"], "correct": "were thrown"}, {"question": "Sunil's parents let him go on the school trip. -> Sunil ____ to go on the school trip.", "options": ["was allowed", "was let", "allowed", "had let", "let"], "correct": "was allowed"}, {"question": "Many people think that the government is going to raise taxes. -> It ____ that the government is going to raise taxes.", "options": ["is thought", "thinks", "has thought", "is thinking", "thought"], "correct": "is thought"}, {"question": "Maybe it was Daniel who invited Karen to the party. -> Karen ____ to the party by Daniel.", "options": ["might have been invited", "might be invited", "might have invited", "might invited", "might to be invited"], "correct": "might have been invited"}, {"question": "The construction company are still building the shopping centre. -> The shopping centre ____ yet.", "options": ["has not been finished", "is not finished", "has not finished", "does not finish", "is not finish"], "correct": "has not been finished"}, {"question": "Many people consider that Jack Devlin is the most accomplished director. -> Jack Devlin is considered ____ the most accomplished director.", "options": ["to be", "being", "that he is", "as being", "be"], "correct": "to be"}, {"question": "The book sounded interesting from the description, ____ it was very poorly written.", "options": ["yet", "so", "since", "consequently", "provided that"], "correct": "yet"}, {"question": "Hannah is really knowledgeable about finance, ____ people often ask her for investment advice.", "options": ["so", "yet", "while", "despite this", "given"], "correct": "so"}, {"question": "I chose the least expensive pair of shoes. ____, they coordinate better with my clothes than the others.", "options": ["Besides", "Consequently", "Since", "Yet", "Provided that"], "correct": "Besides"}, {"question": "Tim has rehearsed a lot for the concert. ____, he is still worried that he'll make mistakes.", "options": ["Even so", "Given", "Since", "Consequently", "Provided that"], "correct": "Even so"}, {"question": "The weather forecast was for rain. ____, we set off on our mountain hike.", "options": ["Despite this", "Provided that", "Since", "Consequently", "Given"], "correct": "Despite this"}, {"question": "____ Maria was excellent at German, she couldn't understand the finer details of the article.", "options": ["While", "Since", "Yet", "Alternatively", "Consequently"], "correct": "While"}, {"question": "We can go to the beach tomorrow, ____ the weather is nice.", "options": ["provided that", "despite this", "consequently", "yet", "even so"], "correct": "provided that"}, {"question": "You can take the train. ____, you could catch the bus which is much cheaper.", "options": ["Alternatively", "Yet", "Since", "Consequently", "Given"], "correct": "Alternatively"}, {"question": "The company finances ____ well this year, which is why everyone is getting a bonus.", "options": ["have been managed", "had been managed", "are managed", "will be managed", "managed"], "correct": "have been managed"}, {"question": "The new contract ____ with our largest customer last week.", "options": ["was signed", "is signed", "has been signed", "signed", "will be signed"], "correct": "was signed"}, {"question": "It ____ this week to give all staff a bonus.", "options": ["has been agreed", "is agreed", "agreed", "agrees", "will agree"], "correct": "has been agreed"}, {"question": "The payment ____ at the end of this month.", "options": ["will be made", "will make", "is making", "has made", "makes"], "correct": "will be made"}, {"question": "I will call you ____ I finish my homework.", "options": ["as soon as", "until", "by the time", "while", "during"], "correct": "as soon as"}, {"question": "The story revolves around the ____ of a man called Martin.", "options": ["disappearance", "appearance", "disappearing", "appeared", "appear"], "correct": "disappearance"}, {"question": "Martin abandoned his village after an ____ that he'd been stealing.", "options": ["accusation", "accuse", "accusing", "accused", "accuser"], "correct": "accusation"}, {"question": "The man possessed a detailed ____ of many intimate aspects of Martin's life.", "options": ["knowledge", "knowing", "know", "knowledgeable", "known"], "correct": "knowledge"}, {"question": "They decided to ____ the old building into a modern office space.", "options": ["convert", "replace", "substitute", "exchange", "swap"], "correct": "convert"}, {"question": "She didn't want to go to the party, but her friends managed to ____ her.", "options": ["persuade", "demand", "enforce", "assert", "insist"], "correct": "persuade"}, {"question": "He completely ____ the instructions, which led to a serious mistake.", "options": ["misinterpreted", "anti-interpreted", "out-interpreted", "pre-interpreted", "uninterpreted"], "correct": "misinterpreted"}, {"question": "To be successful in this industry, you need to stay ahead of the ____.", "options": ["competition", "competitor", "compete", "competitive", "competing"], "correct": "competition"}, {"question": "The museum has a remarkable ____ of ancient artifacts.", "options": ["collection", "collect", "collector", "collecting", "collective"], "correct": "collection"}, {"question": "We need to find a sustainable ____ to the energy crisis.", "options": ["solution", "solve", "solving", "solver", "solved"], "correct": "solution"}, {"question": "She made a significant ____ to the project's success.", "options": ["contribution", "contribute", "contributor", "contributing", "contributed"], "correct": "contribution"}, {"question": "His behaviour was completely ____ for a professional environment.", "options": ["inappropriate", "unappropriate", "disappropriate", "non-appropriate", "anti-appropriate"], "correct": "inappropriate"}, {"question": "The team's performance was very ____; they lost the match 5-0.", "options": ["disappointing", "unappointing", "misappointing", "anti-appointing", "pre-appointing"], "correct": "disappointing"}, {"question": "It is highly ____ that it will rain today, look at the clear blue sky.", "options": ["unlikely", "inlikely", "dislikely", "mislikely", "non-likely"], "correct": "unlikely"}, {"question": "Please ensure you ____ the document to the email before sending it.", "options": ["attach", "enclose", "connect", "link", "bind"], "correct": "attach"}, {"question": "The manager ____ the meeting until next week due to illness.", "options": ["postponed", "cancelled", "advanced", "extended", "prolonged"], "correct": "postponed"}, {"question": "We were completely ____ by the sheer volume of work required.", "options": ["overwhelmed", "overjoyed", "overseen", "overcome", "overlooked"], "correct": "overwhelmed"}, {"question": "She ____ on paying for the meal, even though it was my birthday.", "options": ["insisted", "persisted", "demanded", "requested", "required"], "correct": "insisted"}, {"question": "The course ____ of six modules, each ending with a practical test.", "options": ["consists", "comprises", "contains", "involves", "includes"], "correct": "consists"}, {"question": "The sudden ____ in temperature caught everyone by surprise.", "options": ["drop", "fall", "lower", "shrink", "lessen"], "correct": "drop"}, {"question": "It is important to ____ attention to the small details in this task.", "options": ["pay", "give", "make", "take", "draw"], "correct": "pay"}, {"question": "You must ____ into account the fact that he was very tired when he made the mistake.", "options": ["take", "make", "give", "put", "bear"], "correct": "take"}, {"question": "We ____ to inform you that your application has been unsuccessful.", "options": ["regret", "apologize", "sorry", "lament", "disappoint"], "correct": "regret"}, {"question": "I vividly ____ playing in this park when I was a child.", "options": ["remember", "remind", "recall", "memorize", "forget"], "correct": "remember"}, {"question": "Please ____ me to call the dentist tomorrow morning.", "options": ["remind", "remember", "recall", "memorize", "alert"], "correct": "remind"}, {"question": "The suspect ____ stealing the money from the safe.", "options": ["denied", "refused", "rejected", "declined", "resisted"], "correct": "denied"}, {"question": "I ____ to accept these conditions as they are highly unfair.", "options": ["refuse", "deny", "reject", "decline", "resist"], "correct": "refuse"}, {"question": "She ____ doing her homework until the very last minute.", "options": ["put off", "took off", "set off", "called off", "cut off"], "correct": "put off"}, {"question": "The match was ____ due to the heavy rain.", "options": ["called off", "put off", "taken off", "set off", "cut off"], "correct": "called off"}, {"question": "He has a strong ____ of duty to his family.", "options": ["sense", "feeling", "touch", "mood", "spirit"], "correct": "sense"}, {"question": "I couldn't ____ out what he was saying because of the loud music.", "options": ["make", "figure", "find", "get", "work"], "correct": "make"}, {"question": "We need to ____ up with a better plan if we want to win this contract.", "options": ["come", "go", "make", "take", "catch"], "correct": "come"}, {"question": "She completely ____ her mother, both in looks and personality.", "options": ["takes after", "looks after", "goes after", "runs after", "comes after"], "correct": "takes after"}, {"question": "It's hard to ____ a living as a freelance artist these days.", "options": ["make", "do", "earn", "get", "take"], "correct": "make"}, {"question": "Could you ____ me a favour and hold the door open?", "options": ["do", "make", "give", "take", "bring"], "correct": "do"}, {"question": "She always ____ a good impression when she meets new clients.", "options": ["makes", "does", "gives", "takes", "brings"], "correct": "makes"}];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    // Перемешиваем вопросы, чтобы каждый раз был новый порядок
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    // При запуске перемешаем весь массив вопросов
+    shuffleArray(quizData);
+
+    const inputEl = document.getElementById('answer-input');
+
+    // Проверка по нажатию Enter
+    inputEl.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            document.getElementById("check-btn").click();
+        }
+    });
+
+    function loadQuestion() {
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'feedback';
+        
+        inputEl.value = ''; // Очищаем поле
+        inputEl.disabled = false;
+        document.getElementById("check-btn").disabled = false;
+        inputEl.focus();
+
+        if (currentQuestionIndex >= quizData.length) {
+            document.getElementById('question-text').innerHTML = "<b>Тренажер завершен!</b><br><br>Ваш итоговый счет: " + score + " из " + quizData.length;
+            document.querySelector('.input-area').innerHTML = '<button style="width:100%" onclick="location.reload()">Начать заново</button>';
+            document.getElementById('progress').textContent = '';
+            return;
+        }
+
+        const currentQ = quizData[currentQuestionIndex];
+        let formattedQuestion = currentQ.question.replace('____', '<b>____</b>');
+        
+        document.getElementById('question-text').innerHTML = (currentQuestionIndex + 1) + ". " + formattedQuestion;
+        document.getElementById('progress').textContent = "Вопрос " + (currentQuestionIndex + 1) + " из " + quizData.length;
+        document.getElementById('score').textContent = "Очки: " + score;
+    }
+
+    function checkAnswer() {
+        const userAnswer = inputEl.value.trim().toLowerCase();
+        const correctAnswer = quizData[currentQuestionIndex].correct.toLowerCase();
+        const feedbackEl = document.getElementById('feedback');
+        
+        if (!userAnswer) return; // Игнорируем пустой ввод
+
+        inputEl.disabled = true;
+        document.getElementById("check-btn").disabled = true;
+
+        if (userAnswer === correctAnswer) {
+            feedbackEl.textContent = 'Верно!';
+            feedbackEl.className = 'feedback correct';
+            inputEl.style.borderColor = '#10b981';
+            inputEl.style.backgroundColor = '#d1fae5';
+            score++;
+            
+            // Если верно - исчезает и грузим следующий
+            setTimeout(() => {
+                inputEl.style.borderColor = '#cbd5e1';
+                inputEl.style.backgroundColor = '#fff';
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 1200);
+
+        } else {
+            feedbackEl.textContent = 'Неверно! Попробуйте еще раз (введите: ' + quizData[currentQuestionIndex].correct + ')';
+            feedbackEl.className = 'feedback incorrect';
+            inputEl.style.borderColor = '#ef4444';
+            inputEl.style.backgroundColor = '#fee2e2';
+            
+            // Если неверно - показываем ошибку и стираем, давая шанс
+            setTimeout(() => {
+                inputEl.style.borderColor = '#cbd5e1';
+                inputEl.style.backgroundColor = '#fff';
+                inputEl.value = ''; // Сразу исчезает ответ
+                feedbackEl.textContent = '';
+                
+                // Переходим к следующему вопросу, или можно оставить текущий, чтобы студент сам ввел правильный.
+                // Сделаем переход к следующему, чтобы не зависать:
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 2500);
+        }
+    }
+
+    // Запуск
+    loadQuestion();
+</script>
+</body>
+</html>
